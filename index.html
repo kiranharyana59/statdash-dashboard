@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StatDash · Business Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login" id="login">
+  <form class="login-card" id="loginForm" novalidate>
+    <h1><i class="fas fa-chart-pie"></i>Stat<span>Dash</span></h1>
+    <p class="sub">Sign in to manage your customers and orders</p>
+    <label class="field"><span>Email</span><input id="lgEmail" type="email" value="admin@statdash.in" autocomplete="username"></label>
+    <label class="field"><span>Password</span><input id="lgPass" type="password" value="admin123" autocomplete="current-password"></label>
+    <p class="form-error" id="lgError" role="alert"></p>
+    <button class="btn primary block" type="submit">Sign in</button>
+    <p class="hint">Demo login: admin@statdash.in / admin123</p>
+  </form>
+</div>
+
+<div class="app hidden" id="app">
+  <aside class="sidebar">
+    <div class="brand"><i class="fas fa-chart-pie"></i>Stat<span>Dash</span></div>
+    <nav>
+      <button type="button" class="nav-btn active" data-view="dashboard"><i class="fas fa-th-large"></i> Dashboard</button>
+      <button type="button" class="nav-btn" data-view="customers"><i class="fas fa-users"></i> Customers</button>
+      <button type="button" class="nav-btn" data-view="orders"><i class="fas fa-shopping-bag"></i> Orders</button>
+    </nav>
+    <div class="side-foot">
+      <div class="me"><span class="avatar">MJ</span><span><strong>Meera Joshi</strong><small>Admin</small></span></div>
+      <button type="button" class="nav-btn" data-action="reset"><i class="fas fa-undo"></i> Reset demo data</button>
+      <button type="button" class="nav-btn" data-action="logout"><i class="fas fa-sign-out-alt"></i> Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="view" id="view-dashboard">
+      <h2 class="page-title">Dashboard</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="chart-row">
+        <div class="panel">
+          <h3><i class="fas fa-chart-line"></i> Revenue · last 7 days</h3>
+          <div class="chart-container"><canvas id="lineChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3><i class="fas fa-chart-pie"></i> Customers by plan</h3>
+          <div class="chart-container pie"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="panel">
+          <h3><i class="fas fa-shopping-bag"></i> Recent orders <button type="button" class="link-btn" data-view="orders">View all</button></h3>
+          <div id="recentOrders"></div>
+        </div>
+        <div class="panel">
+          <h3><i class="fas fa-user-plus"></i> New customers <button type="button" class="link-btn" data-view="customers">View all</button></h3>
+          <div id="recentCustomers"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-customers">
+      <h2 class="page-title">Customers</h2>
+      <div class="toolbar">
+        <input class="input grow" id="custSearch" type="search" placeholder="Search by name, email or city" aria-label="Search customers">
+        <select class="input" id="custPlan" aria-label="Filter by plan">
+          <option value="">All plans</option><option>Starter</option><option>Pro</option><option>Enterprise</option>
+        </select>
+        <select class="input" id="custSort" aria-label="Sort customers">
+          <option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A–Z</option>
+        </select>
+        <button type="button" class="btn ghost" data-action="export-customers"><i class="fas fa-download"></i> Export CSV</button>
+        <button type="button" class="btn primary" data-action="add-customer"><i class="fas fa-plus"></i> Add customer</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>City</th><th>Plan</th><th>Orders</th><th>Joined</th><th class="right">Actions</th></tr></thead>
+          <tbody id="custBody"></tbody>
+        </table>
+      </div>
+      <p class="count" id="custCount"></p>
+    </section>
+
+    <section class="view hidden" id="view-orders">
+      <h2 class="page-title">Orders</h2>
+      <div class="toolbar">
+        <input class="input grow" id="ordSearch" type="search" placeholder="Search by order number or customer" aria-label="Search orders">
+        <select class="input" id="ordStatus" aria-label="Filter by status">
+          <option value="">All statuses</option><option>Paid</option><option>Pending</option><option>Cancelled</option>
+        </select>
+        <button type="button" class="btn ghost" data-action="export-orders"><i class="fas fa-download"></i> Export CSV</button>
+        <button type="button" class="btn primary" data-action="add-order"><i class="fas fa-plus"></i> New order</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Date</th><th>Status</th><th class="right">Actions</th></tr></thead>
+          <tbody id="ordBody"></tbody>
+        </table>
+      </div>
+      <p class="count" id="ordCount"></p>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button type="button" class="icon-act" data-action="close-modal" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
